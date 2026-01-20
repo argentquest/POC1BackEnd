@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+motor
+pymongo
+apscheduler
+pydantic
+PyGitHub
+PyYAML
+python-multipart
+httpx
+jsonschema
+python-dotenv
+pytest
+pytest-asyncio

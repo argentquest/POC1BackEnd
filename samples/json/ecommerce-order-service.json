@@ -1,0 +1,150 @@
+{
+  "architecture": {
+    "name": "E-Commerce Order Service",
+    "version": "2.1.0",
+    "type": "microservice",
+    "description": "Handles order processing, fulfillment, and payment integration for the e-commerce platform",
+    "components": [
+      {
+        "id": "order-api",
+        "name": "Order REST API",
+        "type": "rest-api",
+        "technology": "FastAPI",
+        "version": "0.100.0",
+        "port": 8080,
+        "dependencies": [
+          "order-db",
+          "redis-cache",
+          "payment-service",
+          "notification-service"
+        ],
+        "configuration": {
+          "max_concurrent_orders": 1000,
+          "timeout_seconds": 30,
+          "rate_limit": "100/minute"
+        },
+        "resources": {
+          "cpu": "1000m",
+          "memory": "1Gi"
+        }
+      },
+      {
+        "id": "order-db",
+        "name": "Order Database",
+        "type": "database",
+        "technology": "PostgreSQL",
+        "version": "15.2",
+        "port": 5432,
+        "resources": {
+          "cpu": "2000m",
+          "memory": "4Gi",
+          "storage": "100Gi"
+        }
+      },
+      {
+        "id": "redis-cache",
+        "name": "Redis Cache",
+        "type": "cache",
+        "technology": "Redis",
+        "version": "7.0",
+        "port": 6379,
+        "resources": {
+          "cpu": "500m",
+          "memory": "2Gi"
+        }
+      },
+      {
+        "id": "payment-service",
+        "name": "Payment Gateway Service",
+        "type": "rest-api",
+        "technology": "Node.js",
+        "version": "18.x",
+        "port": 8081,
+        "dependencies": [
+          "payment-db"
+        ]
+      },
+      {
+        "id": "notification-service",
+        "name": "Email Notification Service",
+        "type": "queue",
+        "technology": "RabbitMQ",
+        "version": "3.11",
+        "port": 5672
+      }
+    ],
+    "communication": [
+      {
+        "from": "order-api",
+        "to": "order-db",
+        "protocol": "TCP",
+        "port": 5432,
+        "async": false,
+        "description": "Synchronous order data persistence"
+      },
+      {
+        "from": "order-api",
+        "to": "redis-cache",
+        "protocol": "TCP",
+        "port": 6379,
+        "async": false,
+        "description": "Session and cart caching"
+      },
+      {
+        "from": "order-api",
+        "to": "payment-service",
+        "protocol": "HTTP",
+        "port": 8081,
+        "async": true,
+        "description": "Asynchronous payment processing"
+      },
+      {
+        "from": "order-api",
+        "to": "notification-service",
+        "protocol": "AMQP",
+        "port": 5672,
+        "async": true,
+        "description": "Order confirmation emails"
+      }
+    ],
+    "deployment": {
+      "strategy": "rolling-update",
+      "replicas": 5,
+      "platform": "Kubernetes",
+      "resources": {
+        "cpu": "8000m",
+        "memory": "16Gi"
+      },
+      "health_checks": {
+        "liveness": "/health/live",
+        "readiness": "/health/ready"
+      }
+    },
+    "security": {
+      "authentication": "jwt",
+      "authorization": "rbac",
+      "encryption": {
+        "in_transit": true,
+        "at_rest": true
+      },
+      "secrets_management": "HashiCorp Vault"
+    }
+  },
+  "metadata": {
+    "owner": "platform-team",
+    "created": "2024-01-15T10:30:00Z",
+    "updated": "2026-01-13T14:20:00Z",
+    "tags": [
+      "production",
+      "critical",
+      "pci-compliant",
+      "high-traffic"
+    ],
+    "compliance": [
+      "PCI-DSS",
+      "SOC2",
+      "GDPR"
+    ],
+    "documentation_url": "https://docs.company.com/architectures/order-service"
+  }
+}

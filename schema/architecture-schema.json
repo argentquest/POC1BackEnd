@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archsync.example.com/schemas/architecture.json",
+  "title": "Architecture Definition",
+  "description": "Schema for defining software architecture components, communication patterns, deployment strategies, and security configurations",
+  "type": "object",
+  "required": ["architecture", "metadata"],
+  "properties": {
+    "architecture": {
+      "type": "object",
+      "required": ["name", "version", "type", "components", "communication", "deployment", "security"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the architecture",
+          "minLength": 1,
+          "maxLength": 200,
+          "examples": ["E-Commerce Order Service", "Digital Banking Platform"]
+        },
+        "version": {
+          "type": "string",
+          "description": "Semantic version of the architecture definition",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "examples": ["1.0.0", "2.1.0"]
+        },
+        "type": {
+          "type": "string",
+          "description": "Architectural pattern/style",
+          "enum": ["microservice", "monolith", "serverless", "event-driven", "layered", "hexagonal", "clean", "modular"]
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the architecture's purpose",
+          "maxLength": 1000
+        },
+        "components": {
+          "type": "array",
+          "description": "List of all components/services in the architecture",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/component"
+          }
+        },
+        "communication": {
+          "type": "array",
+          "description": "Communication patterns between components",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/communication"
+          }
+        },
+        "deployment": {
+          "$ref": "#/$defs/deployment"
+        },
+        "security": {
+          "$ref": "#/$defs/security"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["owner", "created", "updated", "tags"],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "description": "Team or individual responsible for the architecture",
+          "minLength": 1,
+          "examples": ["platform-team", "john.doe@company.com"]
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of when the architecture was created"
+        },
+        "updated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of last update"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Searchable tags for categorization",
+          "items": {
+            "type": "string"
+          },
+          "examples": [["production", "critical", "microservices"]]
+        },
+        "compliance": {
+          "type": "array",
+          "description": "Compliance and regulatory requirements",
+          "items": {
+            "type": "string",
+            "enum": ["PCI-DSS", "HIPAA", "SOC2", "ISO27001", "GDPR", "CCPA", "PSD2", "FedRAMP"]
+          }
+        },
+        "documentation_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Link to detailed documentation"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "required": ["id", "name", "type", "technology"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the component",
+          "pattern": "^[a-z0-9-]+$",
+          "examples": ["order-api", "user-database"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable component name",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "description": "Component type/category",
+          "enum": [
+            "rest-api",
+            "graphql-api",
+            "grpc-api",
+            "database",
+            "cache",
+            "queue",
+            "gateway",
+            "load-balancer",
+            "service-mesh",
+            "cdn",
+            "storage",
+            "auth-provider",
+            "monitoring",
+            "logging"
+          ]
+        },
+        "technology": {
+          "type": "string",
+          "description": "Technology stack or vendor",
+          "examples": ["FastAPI", "PostgreSQL", "Redis", "AWS Lambda"]
+        },
+        "version": {
+          "type": "string",
+          "description": "Version of the technology"
+        },
+        "port": {
+          "type": "integer",
+          "description": "Network port the component listens on",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "dependencies": {
+          "type": "array",
+          "description": "List of component IDs this component depends on",
+          "items": {
+            "type": "string"
+          }
+        },
+        "configuration": {
+          "type": "object",
+          "description": "Component-specific configuration parameters",
+          "additionalProperties": true
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "description": "Resource allocation for the component",
+      "properties": {
+        "cpu": {
+          "type": "string",
+          "description": "CPU allocation (e.g., '1000m', '2')",
+          "pattern": "^\\d+(m|\\.\\d+)?$"
+        },
+        "memory": {
+          "type": "string",
+          "description": "Memory allocation (e.g., '1Gi', '512Mi')",
+          "pattern": "^\\d+(Mi|Gi|Ti)?$"
+        },
+        "storage": {
+          "type": "string",
+          "description": "Storage allocation (e.g., '100Gi', '1Ti')",
+          "pattern": "^\\d+(Mi|Gi|Ti)?$"
+        }
+      }
+    },
+    "communication": {
+      "type": "object",
+      "required": ["from", "to", "protocol"],
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "Source component ID"
+        },
+        "to": {
+          "type": "string",
+          "description": "Destination component ID"
+        },
+        "protocol": {
+          "type": "string",
+          "description": "Communication protocol",
+          "enum": ["HTTP", "HTTPS", "gRPC", "TCP", "UDP", "WebSocket", "AMQP", "MQTT", "Kafka"]
+        },
+        "port": {
+          "type": "integer",
+          "description": "Destination port",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "async": {
+          "type": "boolean",
+          "description": "Whether communication is asynchronous",
+          "default": false
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable description of the communication"
+        }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "required": ["strategy", "platform"],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "description": "Deployment strategy",
+          "enum": ["rolling-update", "blue-green", "canary", "recreate", "a-b-testing"]
+        },
+        "replicas": {
+          "type": "integer",
+          "description": "Number of replicas/instances",
+          "minimum": 0
+        },
+        "platform": {
+          "type": "string",
+          "description": "Deployment platform",
+          "examples": ["Kubernetes", "Docker Swarm", "AWS ECS", "AWS Lambda", "Azure Container Apps"]
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        },
+        "health_checks": {
+          "type": "object",
+          "properties": {
+            "liveness": {
+              "type": "string",
+              "description": "Liveness probe endpoint or configuration"
+            },
+            "readiness": {
+              "type": "string",
+              "description": "Readiness probe endpoint or configuration"
+            }
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["authentication", "authorization", "encryption"],
+      "properties": {
+        "authentication": {
+          "type": "string",
+          "description": "Authentication mechanism",
+          "enum": ["jwt", "oauth2", "saml", "api-key", "basic-auth", "mtls", "none"]
+        },
+        "authorization": {
+          "type": "string",
+          "description": "Authorization model",
+          "enum": ["rbac", "abac", "acl", "opa", "none"]
+        },
+        "encryption": {
+          "type": "object",
+          "required": ["in_transit", "at_rest"],
+          "properties": {
+            "in_transit": {
+              "type": "boolean",
+              "description": "Whether data is encrypted in transit (TLS/SSL)"
+            },
+            "at_rest": {
+              "type": "boolean",
+              "description": "Whether data is encrypted at rest"
+            }
+          }
+        },
+        "secrets_management": {
+          "type": "string",
+          "description": "Secrets management solution",
+          "examples": ["HashiCorp Vault", "AWS Secrets Manager", "Azure Key Vault", "Kubernetes Secrets"]
+        }
+      }
+    }
+  }
+}
