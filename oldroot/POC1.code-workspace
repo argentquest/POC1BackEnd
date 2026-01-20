@@ -1,0 +1,82 @@
+{
+  "folders": [
+    {
+      "name": "frontend",
+      "path": "frontend"
+    },
+    {
+      "name": "backend",
+      "path": "backend"
+    }
+  ],
+  "settings": {
+    "git.openRepositoryInParentFolders": "always"
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Debug Backend (FastAPI)",
+        "type": "python",
+        "request": "launch",
+        "module": "uvicorn",
+        "args": [
+          "app.main:app",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8003",
+          "--reload",
+          "--log-level",
+          "debug"
+        ],
+        "cwd": "${workspaceFolder:backend}",
+        "python": "${workspaceFolder:backend}/../.venv/Scripts/python.exe",
+        "envFile": "${workspaceFolder:backend}/.env",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder:backend}"
+        },
+        "justMyCode": false,
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "Launch Frontend (npm)",
+        "type": "node",
+        "request": "launch",
+        "cwd": "${workspaceFolder:frontend}",
+        "runtimeExecutable": "npm",
+        "runtimeArgs": [
+          "run",
+          "dev"
+        ],
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "Debug Frontend (Chrome)",
+        "type": "chrome",
+        "request": "launch",
+        "url": "http://localhost:5173",
+        "webRoot": "${workspaceFolder:frontend}/src",
+        "sourceMaps": true,
+        "userDataDir": "${workspaceFolder:frontend}/.vscode/chrome-debug-profile"
+      }
+    ],
+    "compounds": [
+      {
+        "name": "Full Stack Debug (Backend + Frontend)",
+        "configurations": [
+          "Debug Backend (FastAPI)",
+          "Launch Frontend (npm)"
+        ]
+      },
+      {
+        "name": "Full Stack Debug + Chrome",
+        "configurations": [
+          "Debug Backend (FastAPI)",
+          "Launch Frontend (npm)",
+          "Debug Frontend (Chrome)"
+        ]
+      }
+    ]
+  }
+}
